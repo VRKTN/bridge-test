@@ -1,0 +1,20 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Bridge test</title>
+<pre id="out"></pre>
+<script>
+  const log = text => document.getElementById('out').prepend(text + '\n')
+  window.onerror = message => log('ERROR ' + message)
+  log(navigator.userAgent.match(/Chrome\/[\d.]+/)[0])
+
+  const ws = new WebSocket('ws://127.0.0.1:17865')
+  const send = type => ws.readyState === 1 && ws.send(JSON.stringify({ type }))
+  ws.onopen = () => {
+    log('CONNECTED from ' + origin)
+    send('EnableScanner')
+    setInterval(() => send('GetStatus'), 5000)
+  }
+  ws.onmessage = e => { if (!e.data.includes('GetStatus')) log(e.data) }
+  ws.onclose = e => log('CLOSED ' + e.code)
+</script>
